@@ -15,13 +15,6 @@ on(bg,"click",()=>{const o=nav.classList.toggle("open");bg.setAttribute("aria-ex
 on($(".sub>button"),"click",e=>{const o=sub.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",o)});
 on(document,"click",e=>{if(sub&&!sub.contains(e.target)){sub.classList.remove("open");$(".sub>button").setAttribute("aria-expanded",false)}});
 on(document,"keydown",e=>{if(e.key==="Escape"){sub?.classList.remove("open");if(nav?.classList.contains("open"))bg.click()}});
-// kettlebell : tourne au défilement ou au doigt
-const tour=$(".tour");
-if(tour&&window.TOUR){const F=window.TOUR,im=tour.querySelector("img"),N=F.length;let b=0,x=null,k=0;
- const draw=()=>{const i=((Math.round(b+scrollY/42)%N)+N)%N;if(i!==k){k=i;im.src=F[i]}};
- const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;Promise.all(F.map(s=>{const q=new Image;q.src=s;return q.decode().catch(()=>{})})).then(()=>{if(calm)return;const t0=performance.now(),tr=t=>{if(x!==null)return;const e=Math.min(1,(t-t0)/1900);b=N*(1-(1-e)**3);draw();if(e<1)requestAnimationFrame(tr);else b=0};requestAnimationFrame(tr)});
- if(!matchMedia("(prefers-reduced-motion:reduce)").matches)on(window,"scroll",()=>{if(scrollY<1000)draw()});
- on(tour,"pointerdown",e=>{x=e.clientX;tour.classList.add("used");tour.setPointerCapture(e.pointerId)});on(tour,"pointermove",e=>{if(x===null)return;b-=(e.clientX-x)/16;x=e.clientX;draw()});for(const t of["pointerup","pointercancel"])on(tour,t,()=>x=null)}
 // réservation rapide
 if($("#quick")){let day=days[new Date().getDay()]||"Lundi",pick="";
  $("#qd").innerHTML=days.map(d=>`<button class="chip" type="button" data-d="${d}" aria-label="${d}">${d.slice(0,3)}</button>`).join("");
@@ -41,23 +34,10 @@ if($("#form")){const s=$("#slot");s.insertAdjacentHTML("beforeend",days.map(d=>`
  const upd=()=>{const n=$("#nom").value.trim();const m=`Bonjour Marlène, ${n?`je m'appelle ${n} et `:""}je souhaite réserver une séance d'essai à 15 €${s.value?`, ${s.value}`:""}. ${$("#niv").value} ${s.value?"Est-ce qu'il reste une place ?":"Quels créneaux me conseillez-vous ?"}`;$("#msg").textContent=m;$("#send").href="sms:+33675482092?&body="+encodeURIComponent(m)};
  on($("#form"),"input",upd);on($("#form"),"submit",e=>e.preventDefault());
  on($("#copy"),"click",async()=>{let ok=true;try{await navigator.clipboard.writeText($("#msg").textContent)}catch{ok=false}$("#hint").textContent=ok?"Message copié. Envoyez-le au 06 75 48 20 92.":"La copie n'a pas fonctionné. Sélectionnez le message, puis envoyez-le au 06 75 48 20 92."});upd()}
-// ---- animations ----
-for(const n of["pageswap","pagereveal"])on(window,n,e=>{const v=e.viewTransition;if(v)for(const k of["ready","finished","updateCallbackDone"])v[k].catch(()=>{})});
-const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
-document.body.insertAdjacentHTML("afterbegin",'<div class="prog"></div>');
-{const h=$("h1 .gt");if(h&&!calme){const w=h.textContent.trim().split(/ +/);h.innerHTML=w.map((m,i)=>`<span class="wd" style="--i:${i}"><span></span></span>`).join(" ");h.querySelectorAll(".wd>span").forEach((s,i)=>s.textContent=w[i])}}
-// texte qui s'allume au défilement
-for(const s of $$(".lit")){const p=s.querySelector("p"),w=[...p.childNodes].flatMap(n=>n.textContent.split(" ").filter(m=>m).map(m=>[m,n.nodeType===1]));p.textContent="";w.forEach(([m,cle],i)=>{const e=document.createElement("span");e.textContent=m;if(cle)e.className="key";if(/^[,.]/.test(m)&&p.lastChild)p.lastChild.remove();p.append(e," ")});const l=[...p.children];
- if(calme){l.forEach(e=>e.classList.add("on"));continue}
- const f=()=>{const r=s.getBoundingClientRect(),v=innerHeight,k=(v*.45-r.top)/(r.height-v*.75);l.forEach((e,i)=>e.classList.toggle("on",i/l.length<k))};on(window,"scroll",f,{passive:true});on(window,"resize",f);f()}
-// phrases à toucher
-for(const b of $$(".flip"))on(b,"click",e=>{const r=b.getBoundingClientRect();if(e.detail){b.style.setProperty("--x",e.clientX-r.left+"px");b.style.setProperty("--y",e.clientY-r.top+"px")}b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")});
-// chiffres qui comptent
-if(!calme)for(const b of $$(".facts b")){const m=b.textContent.match(/^(\d+)( cours)$/);if(!m)continue;const o=new IntersectionObserver(([x])=>{if(!x.isIntersecting)return;o.disconnect();const t0=performance.now(),g=t=>{const e=Math.min(1,(t-t0)/1100);b.textContent=Math.round(m[1]*(1-(1-e)**3))+m[2];if(e<1)requestAnimationFrame(g)};requestAnimationFrame(g)});o.observe(b)}
-// questionnaire
-{const q=$("#qbox");if(q){const Q=[["Qu'est-ce qui vous ferait le plus de bien ?",["Retrouver la forme","Avoir un défi à relever","Voir du monde et décompresser"]],["Le sport et vous, en ce moment ?",["On ne se connaît plus vraiment","J'aime déjà marcher ou courir","J'aime, mais jamais seul"]],["Qu'est-ce qui vous fait revenir ?",["Ne jamais m'ennuyer","Voir mes progrès","L'ambiance"]]],
- R=[["CrossFit","Des séances variées pour retrouver la forme, à votre niveau et sans routine.","cours-crossfit.html"],["Hyrox","Un objectif clair et des progrès que l'on voit. Même si vous partez de loin.","cours-hyrox.html"],["Cours collectifs","L'énergie d'un petit groupe où l'on vous connaît par votre prénom.","cours-collectifs.html"]];
- let n=0,s=[0,0,0];const bar=()=>`<div class="qtop">${Q.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>`;
- const draw=foc=>{if(n<3)q.innerHTML=bar()+`<h3 tabindex="-1">${Q[n][0]}</h3><div class="opts">${Q[n][1].map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join("")}</div>`;else{const r=R[s.indexOf(Math.max(...s))];q.innerHTML=bar()+`<div class="res"><div><p>Pour vous, on commencerait par</p><h3 class="t" tabindex="-1">${r[0]}</h3><p>${r[1]}</p></div><div class="cta"><a class="btn b1" href="essai.html">Réserver ma séance d'essai</a><a class="btn b2" href="${r[2]}">Découvrir ce cours</a><button class="again" type="button">Recommencer</button></div></div>`}if(foc)q.querySelector("h3").focus({preventScroll:true})};
- on(q,"click",e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("again")){n=0;s=[0,0,0]}else{s[b.dataset.i]+=n?1:1.5;n++}draw(true)});draw()}}
+// profils
+{const o=$$("#profils [role=tab]"),va=(i,f)=>{o.forEach((b,n)=>{b.setAttribute("aria-selected",n===i);b.tabIndex=n===i?0:-1;$("#p"+n).hidden=n!==i});if(f)o[i].focus()};
+ o.forEach((b,i)=>{b.tabIndex=i?-1:0;on(b,"click",()=>va(i));on(b,"keydown",e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();va((i+d+o.length)%o.length,true)}})})}
+// apparition au défilement
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&"IntersectionObserver"in window){const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vu");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+ for(const e of $$(".head,.portes a,.etapes li,.frise li,.liste li,.rates li,.two>*,.moitie>*"))if(e.getBoundingClientRect().top>innerHeight){e.style.setProperty("--i",e.matches("li,a")?Math.min([...e.parentElement.children].indexOf(e),5):0);e.classList.add("av");io.observe(e)}}
 }
