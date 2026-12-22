@@ -45,15 +45,13 @@ if($("#form")){const s=$("#slot");s.insertAdjacentHTML("beforeend",days.map(d=>`
 for(const n of["pageswap","pagereveal"])on(window,n,e=>{const v=e.viewTransition;if(v)for(const k of["ready","finished","updateCallbackDone"])v[k].catch(()=>{})});
 const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 document.body.insertAdjacentHTML("afterbegin",'<div class="prog"></div>');
-{const h=$("h1");if(h&&!calme){const w=h.textContent.trim().split(/ +/);h.setAttribute("aria-label",h.textContent);h.innerHTML=w.map((m,i)=>`<span class="wd" aria-hidden="true" style="--i:${i}"><span></span></span>`).join(" ");h.querySelectorAll(".wd>span").forEach((s,i)=>s.textContent=w[i])}}
+{const h=$("h1 .gt");if(h&&!calme){const w=h.textContent.trim().split(/ +/);h.innerHTML=w.map((m,i)=>`<span class="wd" style="--i:${i}"><span></span></span>`).join(" ");h.querySelectorAll(".wd>span").forEach((s,i)=>s.textContent=w[i])}}
 // texte qui s'allume au défilement
-for(const s of $$(".lit")){const p=s.querySelector("p"),w=p.textContent.split(" ");p.textContent="";w.forEach((m,i)=>{const e=document.createElement("span");e.textContent=m;p.append(e,i<w.length-1?" ":"")});const l=[...p.children];
+for(const s of $$(".lit")){const p=s.querySelector("p"),w=[...p.childNodes].flatMap(n=>n.textContent.split(" ").filter(m=>m).map(m=>[m,n.nodeType===1]));p.textContent="";w.forEach(([m,cle],i)=>{const e=document.createElement("span");e.textContent=m;if(cle)e.className="key";if(/^[,.]/.test(m)&&p.lastChild)p.lastChild.remove();p.append(e," ")});const l=[...p.children];
  if(calme){l.forEach(e=>e.classList.add("on"));continue}
  const f=()=>{const r=s.getBoundingClientRect(),v=innerHeight,k=(v*.45-r.top)/(r.height-v*.75);l.forEach((e,i)=>e.classList.toggle("on",i/l.length<k))};on(window,"scroll",f,{passive:true});on(window,"resize",f);f()}
 // phrases à toucher
 for(const b of $$(".flip"))on(b,"click",e=>{const r=b.getBoundingClientRect();if(e.detail){b.style.setProperty("--x",e.clientX-r.left+"px");b.style.setProperty("--y",e.clientY-r.top+"px")}b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")});
-// voyage dans le temps
-{const r=$("#trip");if(r){const s=r.closest("section"),l=$$(".tl li"),f=()=>{s.dataset.n=r.value;l.forEach((e,i)=>e.classList.toggle("on",i==r.value));r.setAttribute("aria-valuetext",l[r.value].querySelector("h3").textContent)};on(r,"input",f);f()}}
 // chiffres qui comptent
 if(!calme)for(const b of $$(".facts b")){const m=b.textContent.match(/^(\d+)( cours)$/);if(!m)continue;const o=new IntersectionObserver(([x])=>{if(!x.isIntersecting)return;o.disconnect();const t0=performance.now(),g=t=>{const e=Math.min(1,(t-t0)/1100);b.textContent=Math.round(m[1]*(1-(1-e)**3))+m[2];if(e<1)requestAnimationFrame(g)};requestAnimationFrame(g)});o.observe(b)}
 // questionnaire
